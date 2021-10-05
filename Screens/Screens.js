@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   button: {
+    backgroundColor: "#1E6738",
     paddingHorizontal: 20,
     paddingVertical: 10,
     marginVertical: 10,
@@ -21,8 +22,8 @@ const ScreenContainer = ({ children }) => (
 
 export const Home = ({ navigation }) => (
   <ScreenContainer>
-    <Text>Master List Screen</Text>
-    <Button
+    <Text>Liste des utilisateurs</Text>
+    {/* <Button
       title="React Native by Example"
       onPress={() =>
         navigation.push("Details", { name: "React Native by Example " })
@@ -34,21 +35,21 @@ export const Home = ({ navigation }) => (
         navigation.push("Details", { name: "React Native School" })
       }
     />
-    <Button title="Drawer" onPress={() => navigation.toggleDrawer()} />
+    <Button title="Drawer" onPress={() => navigation.toggleDrawer()} /> */}
   </ScreenContainer>
 );
 
-export const Details = ({ route }) => (
-  <ScreenContainer>
-    <Text>Details Screen</Text>
-    {route.params.name && <Text>{route.params.name}</Text>}
-  </ScreenContainer>
-);
+// export const Details = ({ route }) => (
+//   <ScreenContainer>
+//     <Text>Details Screen</Text>
+//     {route.params.name && <Text>{route.params.name}</Text>}
+//   </ScreenContainer>
+// );
 
 export const Search = ({ navigation }) => (
   <ScreenContainer>
-    <Text>Search Screen</Text>
-    <Button title="Search 2" onPress={() => navigation.push("Search2")} />
+    <Text>Ecran de recherche</Text>
+    {/* <Button title="Search 2" onPress={() => navigation.push("Search2")} />
     <Button
       title="React Native School"
       onPress={() => {
@@ -57,15 +58,15 @@ export const Search = ({ navigation }) => (
           params: { name: "React Native School" },
         });
       }}
-    />
+    /> */}
   </ScreenContainer>
 );
 
-export const Search2 = () => (
-  <ScreenContainer>
-    <Text>Search2 Screen</Text>
-  </ScreenContainer>
-);
+// export const Search2 = () => (
+//   <ScreenContainer>
+//     <Text>Search2 Screen</Text>
+//   </ScreenContainer>
+// );
 
 export const Profile = ({ navigation }) => {
   //   const { signOut } = React.useContext(AuthContext);
@@ -73,8 +74,13 @@ export const Profile = ({ navigation }) => {
   return (
     <ScreenContainer>
       <Text>Profile Screen</Text>
-      <Button title="Drawer" onPress={() => navigation.toggleDrawer()} />
-      <Button title="Sign Out" onPress={() => signOut()} />
+      {/* <Button title="Drawer" onPress={() => navigation.toggleDrawer()} /> */}
+      <Button
+        title="Sign Out"
+        onPress={() => {
+          navigation.navigate("SignIn");
+        }}
+      />
     </ScreenContainer>
   );
 };
@@ -91,7 +97,10 @@ export const SignIn = ({ navigation }) => {
   return (
     <ScreenContainer>
       <Text>Ecran de connexion</Text>
-      <Button title="Se connecter" onPress={() => signIn()} />
+      <Button
+        title="Se connecter"
+        onPress={() => navigation.push("HomeTabs")}
+      />
       <Button
         title="Creer un compte"
         onPress={() => navigation.push("Register")}
@@ -123,7 +132,10 @@ export const Register = ({ navigation }) => {
             height: 40,
           }}
         > */}
-        <Text style={{ color: "black" }}>Retour page de connexion</Text>
+        <Text style={{ color: "black" }}>
+          {" "}
+          Cliquez ici pour Retournez sur la de page de connexion
+        </Text>
         {/* </View> */}
       </TouchableOpacity>
     </ScreenContainer>
