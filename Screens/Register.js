@@ -24,9 +24,9 @@ import { ScrollView } from "react-native-gesture-handler";
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // justifyContent: "center",
+    justifyContent: "center",
     alignItems: "center",
-    // paddingTop: 50,
+    paddingBottom: 50,
   },
   containRow: {
     display: "flex",
@@ -113,21 +113,22 @@ export const Register = ({ navigation }) => {
 
     console.log(res.data);
     if (res.data.success) {
-      const signInRes = await client.post("auth/login", {
-        email: values.email,
-        password: values.password,
-      });
-      if (signInRes.data.success) {
-        navigation.dispatch(
-          StackActions.replace("ImageUpload", {
-            token: signInRes.data.token,
-          })
-        );
-      }
+      navigation.navigate("Login");
+      // const signInRes = await client.post("auth/login", {
+      //   email: values.email,
+      //   password: values.password,
+      // });
+      // if (signInRes.data.success) {
+      //   navigation.dispatch(
+      //     StackActions.replace("ImageUpload", {
+      //       token: signInRes.data.token,
+      //     })
+      //   );
+      // }
     }
 
     formikActions.resetForm();
-    formikActions.setSubmitting(false);
+    // formikActions.setSubmitting(false);
   };
 
   return (
