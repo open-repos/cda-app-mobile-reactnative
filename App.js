@@ -1,19 +1,19 @@
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { Platform, StyleSheet, SafeAreaView } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
 
 import { Icon } from "react-native-elements";
-import { Ionicons, FontAwesome } from "@expo/vector-icons";
+import { FontAwesome } from "@expo/vector-icons";
 
-// import { Login } from "./Screens/Login";
-// import { Profil } from "./Screens/Profil";
-// import { Register } from "./Screens/Register";
-// import { Search } from "./Screens/Search";
+import { Login } from "./Screens/Login";
+import { Profile } from "./Screens/Profile";
+import { Register } from "./Screens/Register";
+import { Search } from "./Screens/Search";
 
-import { SignIn, Register, Search, Home, Profile } from "./Screens/Screens";
+import { Home } from "./Screens/Home";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -37,7 +37,7 @@ function HomeTabs() {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => navigation.navigate("SignIn")}
+              onPress={() => navigation.navigate("Login")}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -54,7 +54,7 @@ function HomeTabs() {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => navigation.navigate("SignIn")}
+              onPress={() => navigation.navigate("Login")}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -71,7 +71,7 @@ function HomeTabs() {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => navigation.navigate("SignIn")}
+              onPress={() => navigation.navigate("Login")}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -89,11 +89,12 @@ export default function App() {
     //   <StatusBar style="auto" />
     // </View>
     <NavigationContainer>
+      <StatusBar style="auto" />
       <Stack.Navigator>
         <Stack.Screen
           options={{ headerShown: false }}
-          name="SignIn"
-          component={SignIn}
+          name="Login"
+          component={Login}
         />
         <Stack.Screen
           options={{ headerShown: false }}
