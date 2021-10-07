@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform, StyleSheet, View, Alert } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
@@ -13,8 +13,10 @@ import { Login } from "./Screens/Login";
 import { Profile } from "./Screens/Profile";
 import { Register } from "./Screens/Register";
 import { Search } from "./Screens/Search";
-
 import { Home } from "./Screens/Home";
+
+import client from "./utils/api";
+import { addXsrfToken } from "./utils/api";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -116,6 +118,35 @@ function HomeTabs({ navigation }) {
 }
 
 export default function App() {
+  async function checkRequestAuthMe() {
+    try {
+      const token = await AsyncStorage.getItem("token");
+      console.log("token", token);
+      const value = await addXsrfToken(token);
+      console.log("addXsrfToken", value);
+      const response = await client.get("auth/me");
+      console.log("réponse", response);
+      if (response.status === 200) {
+        console.log("réponse 200 pour la requete auth/me", response);
+
+        setIsLogin(true);
+        navigation.navigate("HomeTabs");
+      }
+    } catch (err) {
+      console.log("ERREUR", err);
+    }
+  }
+
+  const [mounted, setMounted] = useState(false);
+
+  if (!mounted) {
+    checkRequestAuthMe();
+  }
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     // <View style={styles.main_container}>
     <NavigationContainer>

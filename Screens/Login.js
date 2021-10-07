@@ -74,6 +74,11 @@ export const Login = ({ navigation }) => {
           // console.log(response);
           // console.log(response.data.accessToken);
           await AsyncStorage.setItem("token", response.data.accessToken);
+          await AsyncStorage.setItem("xsrfToken", response.data.xsrfToken);
+          await AsyncStorage.setItem(
+            "refreshToken",
+            response.data.refreshToken
+          );
           const value = await AsyncStorage.getItem("token");
           console.log("token", value);
           // setLocalStorageItem(result.data, "user");
