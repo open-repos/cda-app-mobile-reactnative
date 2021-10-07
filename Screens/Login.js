@@ -68,26 +68,14 @@ export const Login = ({ navigation }) => {
 
   const submitForm = async () => {
     if (isValidForm()) {
-      // try {
-      //   const res = await client.post("auth/login", { ...userInfo });
-
-      //   if (res.data.success) {
-      //     // setUserInfo({ email: "", password: "" });
-      //     // setProfile(res.data.user);
-
-      //   }
-
-      console.log(res.data);
-      // } catch (error) {
-      //   console.log(error);
-      // }
-
       try {
         const response = await client.post("auth/login", { ...userInfo });
         if (response.status === 200) {
           // console.log(response);
           // console.log(response.data.accessToken);
           await AsyncStorage.setItem("token", response.data.accessToken);
+          const value = await AsyncStorage.getItem("token");
+          console.log("token", value);
           // setLocalStorageItem(result.data, "user");
           setIsLogin(true);
           navigation.navigate("HomeTabs");

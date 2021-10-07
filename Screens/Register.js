@@ -4,16 +4,14 @@ import {
   StyleSheet,
   View,
   Text,
-  Button,
   TouchableOpacity,
   Image,
+  Alert,
 } from "react-native";
-
 import { isValidEmail, isValidObjField, updateError } from "../utils/methods";
 import FormContainer from "./../Components/FormContainer";
 import FormInput from "./../Components/FormInput";
 import FormSubmitButton from "./../Components/FormSubmitButton";
-import { StackActions } from "@react-navigation/native";
 
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -113,22 +111,11 @@ export const Register = ({ navigation }) => {
 
     console.log(res.data);
     if (res.data.success) {
+      Alert.alert("Vous êtes bien enregistré!");
       navigation.navigate("Login");
-      // const signInRes = await client.post("auth/login", {
-      //   email: values.email,
-      //   password: values.password,
-      // });
-      // if (signInRes.data.success) {
-      //   navigation.dispatch(
-      //     StackActions.replace("ImageUpload", {
-      //       token: signInRes.data.token,
-      //     })
-      //   );
-      // }
     }
 
     formikActions.resetForm();
-    // formikActions.setSubmitting(false);
   };
 
   return (

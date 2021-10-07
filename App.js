@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform, StyleSheet, View, Alert } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
@@ -18,7 +19,39 @@ import { Home } from "./Screens/Home";
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-function HomeTabs() {
+function HomeTabs({ navigation }) {
+  const AsyncAlert = async () =>
+    new Promise((resolve) => {
+      Alert.alert(
+        "Déconnexion",
+        "Message",
+        [
+          {
+            text: "ok",
+            onPress: () => {
+              resolve("YES");
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+    });
+
+  const userLogout = async () => {
+    try {
+      AsyncStorage.getItem("token").then((token) => {
+        console.log("Token", token);
+      });
+
+      await AsyncStorage.removeItem("token").then(() => {});
+
+      // await AsyncAlert();
+      navigation.navigate("Login");
+    } catch (error) {
+      console.log("AsyncStorage error: " + error.message);
+    }
+  };
+
   return (
     <Tab.Navigator
       initialRouteName="Home"
@@ -37,7 +70,7 @@ function HomeTabs() {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => navigation.navigate("Login")}
+              onPress={() => userLogout()}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -54,7 +87,7 @@ function HomeTabs() {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => navigation.navigate("Login")}
+              onPress={() => userLogout()}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -71,7 +104,7 @@ function HomeTabs() {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => navigation.navigate("Login")}
+              onPress={() => userLogout()}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
