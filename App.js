@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useReducer, useMemo, useState, useEffect } from "react";
+import React, { useReducer, useMemo, useContext, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Platform,
@@ -30,6 +30,8 @@ const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function HomeTabs({ navigation }) {
+  const { signOut } = useContext(AuthContext);
+
   const AsyncAlert = async () =>
     new Promise((resolve) => {
       Alert.alert(
@@ -80,7 +82,7 @@ function HomeTabs({ navigation }) {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => signOut()}
+              onPress={signOut}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -97,7 +99,7 @@ function HomeTabs({ navigation }) {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => userLogout()}
+              onPress={signOut}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -114,7 +116,7 @@ function HomeTabs({ navigation }) {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => userLogout()}
+              onPress={signOut}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
