@@ -1,4 +1,4 @@
-import React, { useState, Component } from "react";
+import React, { useState, useContext } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StyleSheet, View, Text, TouchableOpacity, Image } from "react-native";
 
@@ -6,6 +6,8 @@ import { isValidEmail, isValidObjField, updateError } from "../utils/methods";
 import FormContainer from "./../Components/FormContainer";
 import FormInput from "./../Components/FormInput";
 import FormSubmitButton from "./../Components/FormSubmitButton";
+
+import { AuthContext } from "../Components/context";
 
 import client from "../utils/api";
 import * as Yup from "yup";
@@ -44,11 +46,9 @@ export const Login = ({ navigation }) => {
 
   const [isLogin, setIsLogin] = useState(false);
 
-  // if (isLogin) {
-  //   navigation.navigate("HomeTabs");
-  // }
-
   const { email, password } = userInfo;
+
+  const { signIn } = useContext(AuthContext);
 
   const handleOnChangeText = (value, fieldName) => {
     setUserInfo({ ...userInfo, [fieldName]: value });
@@ -66,28 +66,29 @@ export const Login = ({ navigation }) => {
     return true;
   };
 
-  const submitForm = async () => {
+  const submitForm = () => {
     if (isValidForm()) {
-      try {
-        const response = await client.post("auth/login", { ...userInfo });
-        if (response.status === 200) {
-          // console.log(response);
-          // console.log(response.data.accessToken);
-          await AsyncStorage.setItem("token", response.data.accessToken);
-          await AsyncStorage.setItem("xsrfToken", response.data.xsrfToken);
-          await AsyncStorage.setItem(
-            "refreshToken",
-            response.data.refreshToken
-          );
-          const value = await AsyncStorage.getItem("token");
-          console.log("token", value);
-          // setLocalStorageItem(result.data, "user");
-          setIsLogin(true);
-          navigation.navigate("HomeTabs");
-        }
-      } catch (err) {
-        setError(err);
-      }
+      // try {
+      //   const response = await client.post("auth/login", { ...userInfo });
+      //   if (response.status === 200) {
+      //     // console.log(response);
+      //     // console.log(response.data.accessToken);
+      //     await AsyncStorage.setItem("token", response.data.accessToken);
+      //     await AsyncStorage.setItem("xsrfToken", response.data.xsrfToken);
+      //     await AsyncStorage.setItem(
+      //       "refreshToken",
+      //       response.data.refreshToken
+      //     );
+      //     const value = await AsyncStorage.getItem("token");
+      //     console.log("token", value);
+      //     // setLocalStorageItem(result.data, "user");
+      //     setIsLogin(true);
+      //     navigation.navigate("HomeTabs");
+      //   }
+      // } catch (err) {
+      //   setError(err);
+      // }
+      signIn({ userInfo });
     }
   };
 

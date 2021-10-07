@@ -1,7 +1,13 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useState, useEffect } from "react";
+import React, { useReducer, useMemo, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Platform, StyleSheet, View, Alert } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  View,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
@@ -17,6 +23,8 @@ import { Home } from "./Screens/Home";
 
 import client from "./utils/api";
 import { addXsrfToken } from "./utils/api";
+
+import { AuthContext } from "./Components/context";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -72,7 +80,7 @@ function HomeTabs({ navigation }) {
           ),
           headerRight: () => (
             <Icon
-              onPress={() => userLogout()}
+              onPress={() => signOut()}
               type="ionicon"
               name={Platform.OS === "ios" ? "ios-exit" : "md-exit"}
             />
@@ -118,59 +126,242 @@ function HomeTabs({ navigation }) {
 }
 
 export default function App() {
-  async function checkRequestAuthMe() {
-    try {
-      const token = await AsyncStorage.getItem("token");
-      console.log("token", token);
-      const value = await addXsrfToken(token);
-      console.log("addXsrfToken", value);
-      const response = await client.get("auth/me");
-      console.log("réponse", response);
-      if (response.status === 200) {
-        console.log("réponse 200 pour la requete auth/me", response);
+  const initialLoginState = {
+    isLoading: false,
+    userName: null,
+    userToken: null,
+    refreshToken: null,
+    xsrfToken: null,
+  };
 
-        setIsLogin(true);
-        navigation.navigate("HomeTabs");
-      }
-    } catch (err) {
-      console.log("ERREUR", err);
+  const loginReducer = (prevState, action) => {
+    switch (action.type) {
+      case "RETRIEVE_TOKEN":
+        return {
+          ...prevState,
+          userName: action.username,
+          userToken: action.token,
+          isLoading: false,
+        };
+      case "LOGIN":
+        return {
+          ...prevState,
+          xsrfToken: action.xsrfToken,
+          userToken: action.token,
+          refreshToken: action.refreshToken,
+          isLoading: false,
+        };
+      case "LOGOUT":
+        return {
+          ...prevState,
+          userName: null,
+          xsrfToken: null,
+          userToken: null,
+          refreshToken: null,
+          isLoading: false,
+        };
+      case "REGISTER":
+        return {
+          ...prevState,
+          userName: action.username,
+          isLoading: false,
+        };
     }
-  }
+  };
 
-  const [mounted, setMounted] = useState(false);
+  const [loginState, dispatch] = useReducer(loginReducer, initialLoginState);
 
-  if (!mounted) {
-    checkRequestAuthMe();
-  }
+  const authContext = useMemo(
+    () => ({
+      signIn: async (foundUser) => {
+        // setUserToken('fgkj');
+        // setIsLoading(false);
+        // const userToken = String(foundUser[0].userToken);
+        // const userName = foundUser[0].username;
+        // console.log("foundUser", foundUser.userInfo);
+
+        let userToken;
+        userToken = null;
+        let xsrfToken;
+        xsrfToken = null;
+        let refreshToken;
+        refreshToken = null;
+        try {
+          const response = await client.post("auth/login", {
+            ...foundUser.userInfo,
+          });
+          if (response.status === 200) {
+            // console.log(response);
+            // console.log(response.data.accessToken);
+            await AsyncStorage.setItem("userToken", response.data.accessToken);
+            await AsyncStorage.setItem("xsrfToken", response.data.xsrfToken);
+            await AsyncStorage.setItem(
+              "refreshToken",
+              response.data.refreshToken
+            );
+            userToken = await AsyncStorage.getItem("userToken");
+            xsrfToken = await AsyncStorage.getItem("xsrfToken");
+            refreshToken = await AsyncStorage.getItem("refreshToken");
+            console.log("userToken", userToken);
+            console.log("xsrfToken", xsrfToken);
+            console.log("refreshToken", refreshToken);
+            // setIsLogin(true);
+            // navigation.navigate("HomeTabs");
+          }
+        } catch (err) {
+          console.log(err);
+        }
+
+        // try {
+        //   await AsyncStorage.setItem("userToken", userToken);
+        // } catch (e) {
+        //   console.log(e);
+        // }
+        // console.log('user token: ', userToken);
+        dispatch({
+          type: "LOGIN",
+          xsrfToken: xsrfToken,
+          token: userToken,
+          refreshToken: refreshToken,
+        });
+      },
+      signOut: async () => {
+        // setUserToken(null);
+        // setIsLoading(false);
+        try {
+          await AsyncStorage.multiRemove([
+            "userToken",
+            "refreshToken",
+            "xsrfToken",
+          ]);
+        } catch (e) {
+          console.log(e);
+        }
+        dispatch({ type: "LOGOUT" });
+      },
+      signUp: async (userInfo) => {
+        let username;
+        username = null;
+        // console.log(userInfo);
+        const res = await client.post("users", {
+          ...userInfo.clone,
+        });
+        console.log("singup réponse", res);
+        username = res.data.username;
+
+        dispatch({
+          type: "REGISTER",
+          username: username,
+        });
+      },
+      // toggleTheme: () => {
+      //   setIsDarkTheme((isDarkTheme) => !isDarkTheme);
+      // },
+    }),
+    []
+  );
 
   useEffect(() => {
-    setMounted(true);
+    let username;
+    username = null;
+    let userToken;
+    userToken = null;
+    setTimeout(async () => {
+      try {
+        userToken = await AsyncStorage.getItem("userToken");
+        console.log("token", userToken);
+        const value = await addXsrfToken(userToken);
+        console.log("addXsrfToken", value);
+        const response = await client.get("auth/me");
+        username = response.data.username;
+        await AsyncStorage.setItem("userName", username);
+        console.log("réponse", response);
+        if (response.status === 200) {
+          console.log("réponse 200 pour la requete auth/me", response);
+
+          // setIsLogin(true);
+          console.log("userToken", userToken);
+          dispatch({
+            type: "RETRIEVE_TOKEN",
+            username: username,
+            token: userToken,
+          });
+          // navigation.navigate("HomeTabs");
+        }
+      } catch (err) {
+        console.log("ERREUR", err);
+      }
+    }, 1000);
   }, []);
+
+  if (loginState.isLoading) {
+    console.log(loginState);
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+  // async function checkRequestAuthMe() {
+  //   try {
+  //     const token = await AsyncStorage.getItem("token");
+  //     console.log("token", token);
+  //     const value = await addXsrfToken(token);
+  //     console.log("addXsrfToken", value);
+  //     const response = await client.get("auth/me");
+  //     console.log("réponse", response);
+  //     if (response.status === 200) {
+  //       console.log("réponse 200 pour la requete auth/me", response);
+
+  //       setIsLogin(true);
+  //       navigation.navigate("HomeTabs");
+  //     }
+  //   } catch (err) {
+  //     console.log("ERREUR", err);
+  //   }
+  // }
+
+  // const [mounted, setMounted] = useState(false);
+
+  // if (!mounted) {
+  //   checkRequestAuthMe();
+  // }
+
+  // useEffect(() => {
+  //   setMounted(true);
+  // }, []);
 
   return (
     // <View style={styles.main_container}>
-    <NavigationContainer>
-      <StatusBar style="auto" />
-      <Stack.Navigator>
-        <Stack.Screen
-          options={{ headerShown: false }}
-          name="Login"
-          component={Login}
-        />
-        <Stack.Screen
-          options={{ headerShown: true }}
-          name="Register"
-          component={Register}
-        />
-        <Stack.Screen
-          options={{
-            headerShown: false,
-          }}
-          name="HomeTabs"
-          component={HomeTabs}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <AuthContext.Provider value={authContext}>
+      <NavigationContainer>
+        <StatusBar style="auto" />
+        <Stack.Navigator>
+          {loginState.userToken !== null ? (
+            <Stack.Screen
+              options={{
+                headerShown: false,
+              }}
+              name="HomeTabs"
+              component={HomeTabs}
+            />
+          ) : (
+            <>
+              <Stack.Screen
+                options={{ headerShown: false }}
+                name="Login"
+                component={Login}
+              />
+              <Stack.Screen
+                options={{ headerShown: true }}
+                name="Register"
+                component={Register}
+              />
+            </>
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </AuthContext.Provider>
     // </View>
   );
 }

@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   StyleSheet,
   View,
@@ -18,6 +18,8 @@ import * as Yup from "yup";
 
 import client from "../utils/api";
 import { ScrollView } from "react-native-gesture-handler";
+
+import { AuthContext } from "../Components/context";
 
 const styles = StyleSheet.create({
   container: {
@@ -56,6 +58,8 @@ const validationSchema = Yup.object({
 
 export const Register = ({ navigation }) => {
   //   const { signUp } = React.useContext(AuthContext);
+
+  const { signUp } = useContext(AuthContext);
 
   const userInfo = {
     firstname: "",
@@ -101,14 +105,16 @@ export const Register = ({ navigation }) => {
     }
   };
 
-  const signUp = async (values, formikActions) => {
+  const signUpForm = async (values, formikActions) => {
     const clone = (({ confirmPassword, ...o }) => o)(values); // remove confirmPassword
-    console.log(clone);
-    console.log(values);
-    const res = await client.post("users", {
-      ...clone,
-    });
+    // console.log(clone);
+    // console.log(values);
 
+    signUp({ clone });
+    // const res = await client.post("users", {
+    //   ...clone,
+    // });
+    gt;
     console.log(res.data);
     if (res.data.success) {
       Alert.alert("Vous êtes bien enregistré!");
@@ -131,7 +137,7 @@ export const Register = ({ navigation }) => {
           <Formik
             initialValues={userInfo}
             validationSchema={validationSchema}
-            onSubmit={signUp}
+            onSubmit={signUpForm}
           >
             {({
               values,
