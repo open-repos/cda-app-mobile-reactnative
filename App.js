@@ -55,21 +55,6 @@ function HomeTabs({ navigation }) {
       );
     });
 
-  // const userLogout = async () => {
-  //   try {
-  //     AsyncStorage.getItem("token").then((token) => {
-  //       console.log("Token", token);
-  //     });
-
-  //     await AsyncStorage.removeItem("token").then(() => {});
-
-  //     // await AsyncAlert();
-  //     navigation.navigate("Login");
-  //   } catch (error) {
-  //     console.log("AsyncStorage error: " + error.message);
-  //   }
-  // };
-
   return (
     <Tab.Navigator
       initialRouteName="Home"
@@ -195,11 +180,6 @@ export default function App() {
   const authContext = useMemo(
     () => ({
       signIn: async (foundUser) => {
-        // setUserToken('fgkj');
-        // setIsLoading(false);
-        // const userToken = String(foundUser[0].userToken);
-        // const userName = foundUser[0].username;
-        // console.log("foundUser", foundUser.userInfo);
         setUserInfo(foundUser.userInfo);
 
         let userToken;
@@ -238,12 +218,6 @@ export default function App() {
           console.log(err);
         }
 
-        // try {
-        //   await AsyncStorage.setItem("userToken", userToken);
-        // } catch (e) {
-        //   console.log(e);
-        // }
-        // console.log('user token: ', userToken);
         dispatch({
           type: "LOGIN",
           xsrfToken: xsrfToken,
@@ -253,8 +227,6 @@ export default function App() {
         });
       },
       signOut: async () => {
-        // setUserToken(null);
-        // setIsLoading(false);
         try {
           await AsyncStorage.multiRemove([
             "userToken",
@@ -363,34 +335,6 @@ export default function App() {
       </View>
     );
   }
-  // async function checkRequestAuthMe() {
-  //   try {
-  //     const token = await AsyncStorage.getItem("token");
-  //     console.log("token", token);
-  //     const value = await addXsrfToken(token);
-  //     console.log("addXsrfToken", value);
-  //     const response = await client.get("auth/me");
-  //     console.log("réponse", response);
-  //     if (response.status === 200) {
-  //       console.log("réponse 200 pour la requete auth/me", response);
-
-  //       setIsLogin(true);
-  //       navigation.navigate("HomeTabs");
-  //     }
-  //   } catch (err) {
-  //     console.log("ERREUR", err);
-  //   }
-  // }
-
-  // const [mounted, setMounted] = useState(false);
-
-  // if (!mounted) {
-  //   checkRequestAuthMe();
-  // }
-
-  // useEffect(() => {
-  //   setMounted(true);
-  // }, []);
 
   return (
     // <View style={styles.main_container}>

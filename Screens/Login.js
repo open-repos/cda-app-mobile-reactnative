@@ -68,7 +68,8 @@ export const Login = ({ navigation }) => {
 
   const submitForm = () => {
     if (isValidForm()) {
-      console.log(userInfo);
+      // console.log(userInfo);
+      // await AsyncStorage.setItem("email", email);
       signIn({ userInfo });
     }
   };
