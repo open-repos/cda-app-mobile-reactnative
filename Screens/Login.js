@@ -68,26 +68,7 @@ export const Login = ({ navigation }) => {
 
   const submitForm = () => {
     if (isValidForm()) {
-      // try {
-      //   const response = await client.post("auth/login", { ...userInfo });
-      //   if (response.status === 200) {
-      //     // console.log(response);
-      //     // console.log(response.data.accessToken);
-      //     await AsyncStorage.setItem("token", response.data.accessToken);
-      //     await AsyncStorage.setItem("xsrfToken", response.data.xsrfToken);
-      //     await AsyncStorage.setItem(
-      //       "refreshToken",
-      //       response.data.refreshToken
-      //     );
-      //     const value = await AsyncStorage.getItem("token");
-      //     console.log("token", value);
-      //     // setLocalStorageItem(result.data, "user");
-      //     setIsLogin(true);
-      //     navigation.navigate("HomeTabs");
-      //   }
-      // } catch (err) {
-      //   setError(err);
-      // }
+      console.log(userInfo);
       signIn({ userInfo });
     }
   };

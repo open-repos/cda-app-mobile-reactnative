@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, FlatList } from "react-native";
+import { ListEmail } from "../Components/ListEmailUsers";
 
 const styles = StyleSheet.create({
   container: {
@@ -17,9 +18,10 @@ const ScreenContainer = ({ children }) => (
   <View style={styles.container}>{children}</View>
 );
 
-export const Home = ({ navigation }) => (
+export const Home = ({ navigation, listEmail }) => (
   <ScreenContainer>
     <Text>Liste des utilisateurs</Text>
+    <ListEmail></ListEmail>
     {/* <Button
         title="React Native by Example"
         onPress={() =>

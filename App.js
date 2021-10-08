@@ -1,5 +1,11 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useReducer, useMemo, useContext, useEffect } from "react";
+import React, {
+  useState,
+  useReducer,
+  useMemo,
+  useContext,
+  useEffect,
+} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Platform,
@@ -49,20 +55,20 @@ function HomeTabs({ navigation }) {
       );
     });
 
-  const userLogout = async () => {
-    try {
-      AsyncStorage.getItem("token").then((token) => {
-        console.log("Token", token);
-      });
+  // const userLogout = async () => {
+  //   try {
+  //     AsyncStorage.getItem("token").then((token) => {
+  //       console.log("Token", token);
+  //     });
 
-      await AsyncStorage.removeItem("token").then(() => {});
+  //     await AsyncStorage.removeItem("token").then(() => {});
 
-      // await AsyncAlert();
-      navigation.navigate("Login");
-    } catch (error) {
-      console.log("AsyncStorage error: " + error.message);
-    }
-  };
+  //     // await AsyncAlert();
+  //     navigation.navigate("Login");
+  //   } catch (error) {
+  //     console.log("AsyncStorage error: " + error.message);
+  //   }
+  // };
 
   return (
     <Tab.Navigator
@@ -128,12 +134,15 @@ function HomeTabs({ navigation }) {
 }
 
 export default function App() {
+  const [userInfo, setUserInfo] = useState(null);
+
   const initialLoginState = {
     isLoading: false,
     userName: null,
     userToken: null,
     refreshToken: null,
     xsrfToken: null,
+    email: null,
   };
 
   const loginReducer = (prevState, action) => {
@@ -145,12 +154,21 @@ export default function App() {
           userToken: action.token,
           isLoading: false,
         };
+      case "REFRESH_TOKEN":
+        return {
+          ...prevState,
+          xsrfToken: action.xsrfToken,
+          userToken: action.token,
+          refreshToken: action.refreshToken,
+          isLoading: false,
+        };
       case "LOGIN":
         return {
           ...prevState,
           xsrfToken: action.xsrfToken,
           userToken: action.token,
           refreshToken: action.refreshToken,
+          email: action.email,
           isLoading: false,
         };
       case "LOGOUT":
@@ -160,6 +178,7 @@ export default function App() {
           xsrfToken: null,
           userToken: null,
           refreshToken: null,
+          email: null,
           isLoading: false,
         };
       case "REGISTER":
@@ -181,6 +200,7 @@ export default function App() {
         // const userToken = String(foundUser[0].userToken);
         // const userName = foundUser[0].username;
         // console.log("foundUser", foundUser.userInfo);
+        setUserInfo(foundUser.userInfo);
 
         let userToken;
         userToken = null;
@@ -188,6 +208,9 @@ export default function App() {
         xsrfToken = null;
         let refreshToken;
         refreshToken = null;
+        let email;
+        email = foundUser.userInfo.email;
+
         try {
           const response = await client.post("auth/login", {
             ...foundUser.userInfo,
@@ -195,6 +218,7 @@ export default function App() {
           if (response.status === 200) {
             // console.log(response);
             // console.log(response.data.accessToken);
+            await AsyncStorage.setItem("email", email);
             await AsyncStorage.setItem("userToken", response.data.accessToken);
             await AsyncStorage.setItem("xsrfToken", response.data.xsrfToken);
             await AsyncStorage.setItem(
@@ -225,6 +249,7 @@ export default function App() {
           xsrfToken: xsrfToken,
           token: userToken,
           refreshToken: refreshToken,
+          email: email,
         });
       },
       signOut: async () => {
@@ -266,8 +291,12 @@ export default function App() {
   useEffect(() => {
     let username;
     username = null;
+    let refreshToken;
+    refreshToken = null;
     let userToken;
     userToken = null;
+    let email;
+    email = null;
     setTimeout(async () => {
       try {
         userToken = await AsyncStorage.getItem("userToken");
@@ -280,9 +309,9 @@ export default function App() {
         console.log("réponse", response);
         if (response.status === 200) {
           console.log("réponse 200 pour la requete auth/me", response);
-
           // setIsLogin(true);
           console.log("userToken", userToken);
+
           dispatch({
             type: "RETRIEVE_TOKEN",
             username: username,
@@ -291,7 +320,37 @@ export default function App() {
           // navigation.navigate("HomeTabs");
         }
       } catch (err) {
-        console.log("ERREUR", err);
+        // console.log("ERREUR", err);
+        console.log(err.response.data.statusCode);
+        if (err.response.data.statusCode === 401) {
+          try {
+            refreshToken = await AsyncStorage.getItem("refreshToken");
+            email = await AsyncStorage.getItem("email");
+            console.log("email suite à erreur 401", email);
+            const refresh = await client.post("auth/token", {
+              email: email,
+              refresh_token: refreshToken,
+            });
+            console.log(refresh);
+            await AsyncStorage.setItem(
+              "refreshToken",
+              refresh.data.refreshToken
+            );
+            await AsyncStorage.setItem("userToken", refresh.data.accessToken);
+            await AsyncStorage.setItem("xsrfToken", refresh.data.xsrfToken);
+
+            dispatch({
+              type: "REFRESH_TOKEN",
+              xsrfToken: refresh.data.xsrfToken,
+              userToken: refresh.data.accessToken,
+              refreshToken: refresh.data.refreshToken,
+            });
+            // handlePress();
+          } catch (error) {
+            console.log(error);
+            dispatch({ type: "LOGOUT" });
+          }
+        }
       }
     }, 1000);
   }, []);
