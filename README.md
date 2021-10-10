@@ -19,6 +19,14 @@ g { color: Green }
 
 [Lien vers la description du projet](https://www.notion.so/Application-mobile-Authentification-s-curis-e-84c414658a1f4ea1bd63b5342d6ae40b)
 
+Application du projet mobile de la semaine 04-08 Octobre a été mis en ligne sur le server privé virtuel ubuntu configuré lors de la semaine de formation de septembre : 
+[https://app-mobile.projet-simplon.andriacapai.com/](https://app-mobile.projet-simplon.andriacapai.com/)
+⚠️ Penser à mettre la vue adaptative sur le navigateur et choisir le type de mobile voulu pour une meilleure UX.
+
+Un autre projet mobile réalisé avec mon entreprise ERON est disponible à l'adresse : 
+[https://app-mobile.projet-entreprise-eron.andriacapai.com/](https://app-mobile.projet-entreprise-eron.andriacapai.com/)
+⚠️ Penser à mettre la vue adaptative sur le navigateur et choisir le type de mobile voulu pour une meilleure UX.
+
 ## Livrables
 
 ### UX - UI
