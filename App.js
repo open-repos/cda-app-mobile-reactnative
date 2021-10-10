@@ -229,6 +229,7 @@ export default function App() {
       signOut: async () => {
         try {
           await AsyncStorage.multiRemove([
+            "email",
             "userToken",
             "refreshToken",
             "xsrfToken",
