@@ -38,6 +38,7 @@ proguard/
 
 # iOS - Xcode
 #
+**/ios/
 build/
 *.pbxuser
 !default.pbxuser
